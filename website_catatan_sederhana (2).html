@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Pro</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --text: #000;
+      --card: #fff;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #fff;
+      --card: #1e1e1e;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      margin: 5px 0;
+    }
+
+    .note {
+      background: var(--card);
+      padding: 15px;
+      margin-top: 10px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .delete {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      color: red;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login {
+      max-width: 300px;
+      margin: 100px auto;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+  const app = document.getElementById('app');
+
+  function renderLogin() {
+    app.innerHTML = `
+      <div class="login">
+        <h2>Login</h2>
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="login()">Masuk</button>
+      </div>
+    `;
+  }
+
+  function login() {
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+
+    if (user === 'barok' && pass === '258085') {
+      localStorage.setItem('user', user);
+      renderApp();
+    } else {
+      alert('Username atau password salah');
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('user');
+    location.reload();
+  }
+
+  function toggleDark() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('dark', document.body.classList.contains('dark'));
+  }
+
+  function addNote() {
+    const input = document.getElementById('noteInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+    notes.push(text);
+    localStorage.setItem('notes', JSON.stringify(notes));
+
+    input.value = '';
+    renderNotes();
+  }
+
+  function deleteNote(index) {
+    const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+    notes.splice(index, 1);
+    localStorage.setItem('notes', JSON.stringify(notes));
+    renderNotes();
+  }
+
+  function renderNotes() {
+    const notesEl = document.getElementById('notes');
+    const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+
+    notesEl.innerHTML = '';
+    notes.forEach((n, i) => {
+      notesEl.innerHTML += `
+        <div class="note">
+          <span class="delete" onclick="deleteNote(${i})">✖</span>
+          <p>${n}</p>
+        </div>
+      `;
+    });
+  }
+
+  function renderApp() {
+    app.innerHTML = `
+      <header>
+        <span>Catatan Pro</span>
+        <div>
+          <button onclick="toggleDark()">🌙</button>
+          <button onclick="logout()">Logout</button>
+        </div>
+      </header>
+
+      <div class="container">
+        <textarea id="noteInput" placeholder="Tulis catatan..."></textarea>
+        <button onclick="addNote()">Tambah</button>
+        <div id="notes"></div>
+      </div>
+    `;
+
+    renderNotes();
+
+    if (localStorage.getItem('dark') === 'true') {
+      document.body.classList.add('dark');
+    }
+  }
+
+  if (localStorage.getItem('user')) {
+    renderApp();
+  } else {
+    renderLogin();
+  }
+</script>
+
+</body>
+</html>
